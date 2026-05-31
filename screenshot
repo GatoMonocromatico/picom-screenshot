@@ -1,0 +1,25 @@
+#!/bin/bash
+
+PICOM_CONF="$HOME/.config/picom/picom.conf"
+
+CHANGED_INACTIVE=0
+CHANGED_BLUR=0
+
+restore() {
+    [[ $CHANGED_INACTIVE -eq 1 ]] && sed -i 's/^# \(inactive-opacity = .*\)/\1/' "$PICOM_CONF"
+    [[ $CHANGED_BLUR -eq 1 ]]    && sed -i 's/^# \(blur-method = .*\)/\1/'      "$PICOM_CONF"
+}
+
+trap restore EXIT
+
+if grep -qE '^inactive-opacity = ' "$PICOM_CONF"; then
+    sed -i 's/^\(inactive-opacity = .*\)/# \1/' "$PICOM_CONF"
+    CHANGED_INACTIVE=1
+fi
+
+if grep -qE '^blur-method = ' "$PICOM_CONF"; then
+    sed -i 's/^\(blur-method = .*\)/# \1/' "$PICOM_CONF"
+    CHANGED_BLUR=1
+fi
+
+maim -s | xclip -selection clipboard -t image/png
